@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Krzysztof Lewandowski
 // Prosta siec mesh (flooding z TTL + deduplikacja) niezalezna od sprzetu.
 // Kazdy wezel przekazuje cudze pakiety dalej, wiec gracze poza bezposrednim zasiegiem
 // radia nadal moga grac - pakiety skacza przez inne wezly.

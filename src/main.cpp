@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Krzysztof Lewandowski
 // Warcaby po LoRa mesh na LilyGO T-Deck.
 #include <Arduino.h>
 #include <RadioLib.h>

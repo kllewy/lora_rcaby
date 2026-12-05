@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Krzysztof Lewandowski
 // Testy na hoscie: logika warcab + gra po symulowanym mesh-u (A - R1 - R2 - B, A nie slyszy B).
 #include <assert.h>
 #include <string.h>

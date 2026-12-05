@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Krzysztof Lewandowski
 #pragma once
 // Piny LilyGO T-Deck
 #define PIN_POWER_ON 10

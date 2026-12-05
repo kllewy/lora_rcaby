@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Krzysztof Lewandowski
 // Warcaby 8x8 (zasady rosyjskie/"brazylijskie" w wersji domowej):
 //  - bicie obowiazkowe, pionki bija tez do tylu,
 //  - damka lata po przekatnych i bije z dystansu,

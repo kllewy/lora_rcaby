@@ -41,6 +41,9 @@ Wstecz cofa wybór, a bez wyboru pyta o poddanie.
 Domyślnie 869.525 MHz (EU868), SF9/BW125, sync word 0x12 (prywatny, nie miesza się z Meshtastic).
 Zmień w `src/config.h`.
 
+## Licencja
+GPL-3.0-or-later – pełny tekst w pliku `LICENSE`. Projekt korzysta z bibliotek RadioLib (MIT) i TFT_eSPI (BSD), zgodnych z GPL.
+
 ## Status
 Logika, mesh i sesja przetestowane na hoście. **Firmware pod T-Decka (`src/`) nie był jeszcze
 kompilowany ani uruchamiany na sprzęcie** – możliwe poprawki: kolejność kolorów/inwersja ekranu,

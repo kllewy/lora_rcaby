@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Krzysztof Lewandowski
 // Warstwa gry: zaproszenia, ruchy z potwierdzeniami (stop-and-wait) i poddanie sie - wszystko
 // po mesh-u. Pakiety gry sa unicastem do przeciwnika, ale moga skakac przez dowolne wezly.
 #pragma once
