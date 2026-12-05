@@ -13,8 +13,23 @@ pośredniczące nie muszą grać – wystarczy, że mają ten firmware.
 - `test/` – testy na PC (`cd test && make`): reguły + pełna partia przez łańcuch A–R1–R2–B
   ze stratą 30% pakietów.
 
-## Budowanie
-`pio run -t upload` (PlatformIO, env `t-deck`).
+## Wgrywanie na T-Decka
+Gotowe pliki są w `release/v0.1/` (oraz w Releases). Potrzebujesz kabla USB-C i narzędzia `esptool`
+(`pip install esptool`).
+
+1. Podłącz T-Decka kablem USB-C.
+2. Wejdź w tryb download: **przytrzymaj klik trackballa**, włącz urządzenie (przełącznik zasilania) i puść.
+   Port pojawi się jako `/dev/ttyACM0` (Linux), `/dev/cu.usbmodem*` (macOS) albo `COMx` (Windows).
+3. Wgraj pełny obraz od adresu 0x0:
+   ```
+   esptool --chip esp32s3 --port /dev/ttyACM0 write-flash 0x0 release/v0.1/warcaby-tdeck-v0.1-merged.bin
+   ```
+4. Zrestartuj T-Decka (wyłącz i włącz zasilanie). Na ekranie pojawi się lobby z Twoją nazwą (`TD-XXXX`).
+
+Aktualizacja samej aplikacji: `write-flash 0x10000 release/v0.1/warcaby-tdeck-v0.1-app.bin`.
+Weryfikacja pobranych plików: `sha256sum -c release/v0.1/SHA256SUMS`.
+
+Albo zbuduj ze źródeł: `pio run -t upload` (PlatformIO, env `t-deck`).
 
 ## Sterowanie
 Trackball (obrót = kursor, klik = OK) albo klawiatura: `w/a/s/d` lub `i/j/k/l`, Enter/spacja = OK,
