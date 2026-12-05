@@ -37,6 +37,16 @@ Backspace/`q` = wstecz, `n` w lobby = zmiana nazwy gracza (zapisywana w pamięci
 W grze: OK na swoim pionku, potem na polu docelowym (przy biciu wielokrotnym klikaj kolejne pola),
 Wstecz cofa wybór, a bez wyboru pyta o poddanie.
 
+## Wygląd interfejsu
+Podgląd wygenerowany z prawdziwego kodu GUI (`src/main.cpp`) na PC – układ jest wierny, ale czcionki
+w T-Decku (TFT_eSPI) wyglądają trochę inaczej. Regeneracja: `tools/screenshots/` (`harness.cpp` + `render.py`).
+
+![Podgląd](docs/podglad.png)
+
+Pojedyncze ekrany: `docs/1_lobby.png` (lista graczy z liczbą skoków), `2_edycja_nazwy`, `3_zaproszenie`,
+`4_start_gry` (czarne – plansza obrócona), `5_twoj_ruch` (zielone ramki = pionki z legalnym ruchem),
+`6_wybrany_pionek`, `7_poddanie`, `8_koniec`.
+
 ## Radio
 Domyślnie 869.525 MHz (EU868), SF9/BW125, sync word 0x12 (prywatny, nie miesza się z Meshtastic).
 Zmień w `src/config.h`.
