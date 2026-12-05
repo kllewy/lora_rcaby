@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <RadioLib.h>
 #include <TFT_eSPI.h>
+#include <Preferences.h>
 #include <Wire.h>
 #include <stdio.h>
 #include "config.h"
@@ -43,7 +44,8 @@ struct SxRadio : mesh::Radio {
 };
 
 // ---------------------------------------------------------------- wejscie
-enum Key { K_NONE, K_UP, K_DOWN, K_LEFT, K_RIGHT, K_OK, K_BACK };
+enum Key { K_NONE, K_UP, K_DOWN, K_LEFT, K_RIGHT, K_OK, K_BACK, K_NAME };
+static int rawChar = 0;  // ostatni znak z klawiatury (do edycji nazwy)
 
 static volatile int tbUp, tbDown, tbLeft, tbRight, tbClick;
 static void IRAM_ATTR isrUp() { tbUp++; }
@@ -63,6 +65,7 @@ static Key readKey() {
   // klawiatura I2C: w/a/s/d lub i/j/k/l, Enter/spacja = OK, Backspace = wstecz
   if (Wire.requestFrom(KB_ADDR, 1) == 1) {
     int c = Wire.read();
+    rawChar = c;
     switch (c) {
       case 'w': case 'i': return K_UP;
       case 's': case 'k': return K_DOWN;
@@ -70,6 +73,7 @@ static Key readKey() {
       case 'd': case 'l': return K_RIGHT;
       case '\r': case '\n': case ' ': return K_OK;
       case 0x08: case 'q': return K_BACK;
+      case 'n': return K_NAME;
     }
   }
   return K_NONE;
@@ -86,6 +90,10 @@ enum Screen { LOBBY, GAME };
 static Screen screen = LOBBY;
 static int lobbySel = 0;
 static bool redraw = true;
+static bool editing = false;
+static char editBuf[12];
+static int editLen = 0;
+static Preferences prefs;
 
 // stan planszy
 static int curR = 5, curC = 0;  // kursor w wspolrzednych widoku
@@ -188,6 +196,18 @@ static void drawPanel() {
 
 static void drawLobby() {
   tft.fillScreen(C_BG);
+  if (editing) {
+    tft.setTextColor(TFT_CYAN, C_BG);
+    tft.drawString("Twoja nazwa gracza", 10, 40, 4);
+    char eb[16];
+    snprintf(eb, sizeof eb, "%s_", editBuf);
+    tft.setTextColor(TFT_WHITE, C_BG);
+    tft.drawString(eb, 10, 100, 4);
+    tft.setTextColor(C_DIM, C_BG);
+    tft.drawString("Pisz na klawiaturze (max 10 znakow)", 10, 160, 2);
+    tft.drawString("Enter = zapisz   Backspace = kasuj (pusta = anuluj)", 10, 180, 1);
+    return;
+  }
   tft.setTextColor(TFT_CYAN, C_BG);
   char b[48];
   snprintf(b, sizeof b, "WARCABY MESH   (%s)", myName);
@@ -240,7 +260,7 @@ static void drawLobby() {
     if (++row >= 8) break;
   }
   tft.setTextColor(C_DIM, C_BG);
-  tft.drawString("w/s = wybor   OK = zapros do gry", 6, 224, 1);
+  tft.drawString("w/s = wybor  OK = zapros  n = zmien nazwe", 6, 224, 1);
   if (sess->notice[0]) { tft.setTextColor(TFT_ORANGE, C_BG); tft.drawString(sess->notice, 200, 224, 1); }
 }
 
@@ -261,6 +281,31 @@ static const mesh::Node* nthNode(int n) {
   return nullptr;
 }
 
+static void saveName(const char* n) {
+  strncpy(myName, n, sizeof myName - 1);
+  myName[sizeof myName - 1] = 0;
+  prefs.putString("name", myName);
+  net->setName(myName);
+  net->hello(millis());  // rozglos nowa nazwe od razu
+}
+
+static void handleEdit(Key k) {
+  int c = rawChar;
+  rawChar = 0;
+  if (k == K_OK && c == 0) c = '\r';  // klik trackballa = zatwierdz
+  if (c == '\r' || c == '\n') {
+    if (editLen > 0) saveName(editBuf);
+    editing = false;
+  } else if (c == 0x08) {
+    if (editLen == 0) editing = false;
+    else editBuf[--editLen] = 0;
+  } else if (c >= 32 && c < 127 && editLen < 10) {
+    editBuf[editLen++] = (char)c;
+    editBuf[editLen] = 0;
+  }
+  redraw = true;
+}
+
 static void handleLobby(Key k) {
   auto st = sess->state;
   if (st == game::Session::INVITED) {
@@ -270,7 +315,12 @@ static void handleLobby(Key k) {
     if (k == K_BACK) sess->leave();
   } else {
     int n = net->nodeCount();
-    if (k == K_UP && lobbySel > 0) lobbySel--;
+    if (k == K_NAME) {
+      editing = true;
+      strncpy(editBuf, myName, sizeof editBuf - 1);
+      editBuf[sizeof editBuf - 1] = 0;
+      editLen = strlen(editBuf);
+    } else if (k == K_UP && lobbySel > 0) lobbySel--;
     else if (k == K_DOWN && lobbySel + 1 < n) lobbySel++;
     else if (k == K_OK) {
       const mesh::Node* nd = nthNode(lobbySel);
@@ -350,6 +400,9 @@ void setup() {
 
   uint32_t id = (uint32_t)ESP.getEfuseMac();
   snprintf(myName, sizeof myName, "TD-%04X", (unsigned)(id & 0xFFFF));
+  prefs.begin("warcaby", false);
+  String saved = prefs.getString("name", "");
+  if (saved.length() > 0) { strncpy(myName, saved.c_str(), sizeof myName - 1); myName[sizeof myName - 1] = 0; }
   if (!radioHw.begin()) {
     tft.setTextColor(TFT_RED, C_BG);
     tft.drawString("BLAD RADIA LoRa (sprawdz serial)", 10, 130, 2);
@@ -377,7 +430,9 @@ void loop() {
   if (sess->dirty) { sess->dirty = false; redraw = true; }
 
   Key k = readKey();
-  if (k != K_NONE) { if (screen == LOBBY) handleLobby(k); else handleGame(k); }
+  if (editing) { if (k != K_NONE || rawChar) handleEdit(k); }
+  else if (k != K_NONE) { if (screen == LOBBY) handleLobby(k); else handleGame(k); }
+  rawChar = 0;
 
   static uint32_t lastLobby = 0;
   if (screen == LOBBY && now - lastLobby > 2000) { lastLobby = now; redraw = true; }  // odswiez liste wezlow

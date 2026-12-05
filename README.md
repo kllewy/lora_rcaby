@@ -18,7 +18,7 @@ pośredniczące nie muszą grać – wystarczy, że mają ten firmware.
 
 ## Sterowanie
 Trackball (obrót = kursor, klik = OK) albo klawiatura: `w/a/s/d` lub `i/j/k/l`, Enter/spacja = OK,
-Backspace/`q` = wstecz. Lobby: wybierz gracza z listy (widać liczbę skoków) i zaproś.
+Backspace/`q` = wstecz, `n` w lobby = zmiana nazwy gracza (zapisywana w pamięci, rozgłaszana od razu). Lobby: wybierz gracza z listy (widać liczbę skoków) i zaproś.
 W grze: OK na swoim pionku, potem na polu docelowym (przy biciu wielokrotnym klikaj kolejne pola),
 Wstecz cofa wybór, a bez wyboru pyta o poddanie.
 
